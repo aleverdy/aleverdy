@@ -77,7 +77,7 @@
 (function(){
   var WA_NUMBER = "6281292991159"; // 0812-9299-1159 dalam format internasional
   var params = new URLSearchParams(location.search);
-  var nama = (params.get("nama") || "").trim().slice(0, 30);
+  var nama = (params.get("nama") || "Danisa").trim().slice(0, 30);
   if (nama) document.getElementById("title").textContent = nama + ", kamu mau jadi pacarku?";
 
   var waText = "Iya, aku mau jadi pacar kamu 💘 (soalnya tombol \"nggak\"-nya kabur terus 😤)";
