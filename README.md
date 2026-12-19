@@ -34,3 +34,18 @@ lalu buka `http://localhost:8000`.
 - Mengikuti tema terang/gelap perangkat, dan menghormati `prefers-reduced-motion`.
 - Dirancang untuk layar HP dulu (lebar maksimum 460px), bisa dimainkan dengan
   sentuh maupun keyboard.
+
+---
+
+# Studio UGC Affiliate
+
+Halaman di `ugc-affiliate/index.html`: isi data produk, lalu dapatkan hook,
+naskah per adegan (dengan teleprompter), caption + hashtag, prompt video AI per
+adegan, dan prompt foto UGC.
+
+- Tanpa API key: hasil dibuat dari template di browser.
+- Dengan API key Google Gemini (disimpan di localStorage browser): naskah ditulis
+  AI, dan foto UGC bisa di-generate dari foto produk.
+
+Link githack:
+https://raw.githack.com/aleverdy/aleverdy/claude/flower-game-couple-u3b6cd/ugc-affiliate/index.html

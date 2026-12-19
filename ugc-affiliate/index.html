@@ -1,0 +1,645 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Bikin naskah UGC, hook, caption, dan prompt video AI untuk konten affiliate dari satu produk.">
+<meta name="theme-color" content="#F1F3F6">
+<title>Studio UGC Affiliate</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect x='22' y='6' width='56' height='88' rx='12' fill='%2314161A'/%3E%3Ccircle cx='50' cy='46' r='13' fill='%23D92D20'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Instrument+Sans:wght@400;500;600&display=swap">
+<style>
+:root{
+  --ink:#14161A; --ink-soft:#545B66; --paper:#F1F3F6; --surface:#FFFFFF;
+  --line:#D8DDE4; --accent:#D92D20; --accent-ink:#FFFFFF; --ok:#067647; --warn:#9A5B00;
+  --r:12px;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,sans-serif}
+h1,h2,h3{font-family:"Bricolage Grotesque",system-ui,sans-serif;line-height:1.15;margin:0}
+h1{font-size:31px;font-weight:800;letter-spacing:-.02em}
+h2{font-size:20px;font-weight:600}
+h3{font-size:16px;font-weight:600}
+a{color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+.wrap{max-width:1200px;margin:0 auto;padding:24px 16px 96px}
+header.top{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:24px}
+header.top p{margin:8px 0 0;color:var(--ink-soft);max-width:60ch}
+.mode{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--ink-soft)}
+.mode .dot{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.mode.on .dot{background:var(--ok)}
+
+.grid{display:grid;gap:24px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:960px){.grid{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:start}}
+
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:24px}
+.panel + .panel{margin-top:16px}
+.panel h2{margin-bottom:16px}
+
+label{display:block;font-size:14px;font-weight:600;margin-bottom:4px}
+.hint{font-size:14px;color:var(--ink-soft);margin:4px 0 0}
+.field{margin-bottom:16px}
+.row{display:grid;gap:0 12px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:480px){.row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+input[type=text],input[type=password],input[type=url],select,textarea{
+  width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface)
+}
+textarea{min-height:88px;resize:vertical}
+input:focus,select:focus,textarea:focus{border-color:var(--ink);outline:none;box-shadow:0 0 0 3px rgba(20,22,26,.12)}
+
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips input{position:absolute;opacity:0;pointer-events:none}
+.chips label{margin:0;font-weight:500;min-height:44px;display:inline-flex;align-items:center;padding:0 16px;border:1px solid var(--line);border-radius:999px;cursor:pointer;background:var(--surface)}
+.chips input:checked + label{background:var(--ink);color:#fff;border-color:var(--ink)}
+.chips input:focus-visible + label{outline:3px solid var(--accent);outline-offset:2px}
+
+.drop{display:flex;gap:12px;align-items:center;border:1px dashed var(--line);border-radius:8px;padding:12px;cursor:pointer;min-height:72px}
+.drop img{width:56px;height:56px;object-fit:cover;border-radius:8px;display:none}
+.drop.has img{display:block}
+.drop input{display:none}
+
+.btn{min-height:44px;padding:0 20px;border-radius:999px;border:1px solid var(--ink);background:var(--surface);cursor:pointer;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.primary:disabled{opacity:.6;cursor:progress}
+.btn.small{min-height:36px;padding:0 12px;font-size:14px}
+.btn.ghost{border-color:var(--line)}
+.actions{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+
+details.settings summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+details.settings[open] summary{margin-bottom:12px}
+
+.msg{font-size:14px;padding:12px;border-radius:8px;margin-top:12px;display:none}
+.msg.show{display:block}
+.msg.err{background:#FDECEA;color:#8A1C12}
+.msg.info{background:#EEF1F5;color:var(--ink)}
+
+/* Output */
+.out-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:16px;overflow-x:auto}
+.tabs button{border:0;background:none;min-height:44px;padding:0 12px;cursor:pointer;font-weight:600;color:var(--ink-soft);border-bottom:3px solid transparent;white-space:nowrap}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--accent)}
+.tabpanel{display:none}
+.tabpanel.on{display:block}
+
+.empty{color:var(--ink-soft);padding:32px 0;text-align:center}
+
+/* Teleprompter phone: elemen utama */
+.studio{display:grid;gap:24px}
+@media(min-width:640px){.studio{grid-template-columns:260px 1fr}}
+.phone{position:relative;width:260px;max-width:100%;aspect-ratio:9/17;margin:0 auto;background:var(--ink);border-radius:32px;padding:12px;color:#fff}
+.phone .screen{position:relative;height:100%;border-radius:22px;overflow:hidden;background:#24272D}
+.phone .rec{position:absolute;top:12px;left:12px;z-index:2;display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;background:rgba(0,0,0,.45);padding:4px 8px;border-radius:999px}
+.phone .rec i{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+.phone.playing .rec i{animation:blink 1s steps(2) infinite}
+.phone .timer{position:absolute;top:12px;right:12px;z-index:2;font-size:12px;font-variant-numeric:tabular-nums;background:rgba(0,0,0,.45);padding:4px 8px;border-radius:999px}
+.prompter{position:absolute;inset:0;overflow:hidden;padding:48px 16px 0;mask-image:linear-gradient(transparent 0,#000 18%,#000 70%,transparent 100%);-webkit-mask-image:linear-gradient(transparent 0,#000 18%,#000 70%,transparent 100%)}
+.prompter-inner{will-change:transform}
+.prompter p{font-family:"Bricolage Grotesque",sans-serif;font-size:20px;line-height:1.3;margin:0 0 24px;font-weight:600}
+.prompter p small{display:block;font-family:"Instrument Sans",sans-serif;font-size:12px;font-weight:500;color:#AEB4BD;margin-bottom:4px}
+.phone-ctl{display:flex;justify-content:center;gap:8px;margin-top:12px}
+@keyframes blink{50%{opacity:.2}}
+
+.scene{border-top:1px solid var(--line);padding:12px 0}
+.scene:first-child{border-top:0;padding-top:0}
+.scene .t{font-size:14px;font-weight:600;color:var(--accent);font-variant-numeric:tabular-nums}
+.scene dl{margin:4px 0 0;display:grid;grid-template-columns:96px 1fr;gap:4px 12px;font-size:14px}
+.scene dt{color:var(--ink-soft)}
+.scene dd{margin:0}
+
+.list{list-style:none;padding:0;margin:0}
+.list li{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;padding:12px 0;border-top:1px solid var(--line)}
+.list li:first-child{border-top:0}
+.list li span{flex:1}
+pre.block{white-space:pre-wrap;word-wrap:break-word;background:var(--paper);border-radius:8px;padding:16px;margin:0 0 12px;font:14px/1.6 "Instrument Sans",sans-serif}
+.gen-img{max-width:100%;border-radius:var(--r);border:1px solid var(--line);display:block;margin:12px 0}
+.note{font-size:14px;color:var(--warn);margin:12px 0 0}
+
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 16px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.show{opacity:1}
+
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>Studio UGC Affiliate</h1>
+      <p>Isi data produk, lalu dapatkan hook, naskah per adegan, caption, dan prompt video AI yang siap direkam atau di-generate.</p>
+    </div>
+    <span class="mode" id="modeBadge"><span class="dot"></span><span id="modeText">Mode template (tanpa API key)</span></span>
+  </header>
+
+  <div class="grid">
+    <!-- Form -->
+    <div>
+      <form class="panel" id="form" autocomplete="off">
+        <h2>Produk</h2>
+        <div class="field">
+          <label for="name">Nama produk</label>
+          <input type="text" id="name" required placeholder="Contoh: Serum Niacinamide 10% 20ml">
+        </div>
+        <div class="row">
+          <div class="field">
+            <label for="price">Harga</label>
+            <input type="text" id="price" placeholder="Rp49.000">
+          </div>
+          <div class="field">
+            <label for="category">Kategori</label>
+            <select id="category">
+              <option>Skincare & kecantikan</option><option>Fashion</option><option>Rumah tangga & dapur</option>
+              <option>Gadget & aksesoris</option><option>Makanan & minuman</option><option>Ibu & bayi</option>
+              <option>Kesehatan & olahraga</option><option>Lainnya</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="benefits">Keunggulan utama</label>
+          <textarea id="benefits" placeholder="Satu per baris. Contoh:&#10;Bikin kulit lebih cerah dalam 2 minggu&#10;Tekstur ringan, cepat meresap&#10;Sudah BPOM"></textarea>
+        </div>
+        <div class="field">
+          <label for="problem">Masalah yang diselesaikan</label>
+          <input type="text" id="problem" placeholder="Contoh: kulit kusam dan bekas jerawat">
+        </div>
+        <div class="field">
+          <label for="audience">Target penonton</label>
+          <input type="text" id="audience" placeholder="Contoh: cewek 18–28 tahun, kuliah/kerja kantoran">
+        </div>
+        <div class="field">
+          <label>Foto produk <span style="font-weight:400;color:var(--ink-soft)">(opsional, untuk foto UGC AI)</span></label>
+          <label class="drop" id="drop" for="photo" style="font-weight:400">
+            <img id="photoPrev" alt="Pratinjau foto produk">
+            <span id="photoText">Ketuk untuk pilih foto (JPG/PNG, maks 4 MB)</span>
+            <input type="file" id="photo" accept="image/png,image/jpeg,image/webp">
+          </label>
+        </div>
+        <div class="field">
+          <label for="link">Link affiliate</label>
+          <input type="url" id="link" placeholder="https://...">
+          <p class="hint">Dipakai di caption. Boleh dikosongkan kalau pakai keranjang kuning.</p>
+        </div>
+
+        <h2 style="margin-top:24px">Gaya konten</h2>
+        <div class="field">
+          <label>Platform</label>
+          <div class="chips" data-name="platform">
+            <input type="radio" name="platform" id="p1" value="TikTok" checked><label for="p1">TikTok</label>
+            <input type="radio" name="platform" id="p2" value="Shopee Video"><label for="p2">Shopee Video</label>
+            <input type="radio" name="platform" id="p3" value="Instagram Reels"><label for="p3">Reels</label>
+          </div>
+        </div>
+        <div class="field">
+          <label>Durasi</label>
+          <div class="chips">
+            <input type="radio" name="dur" id="d1" value="15"><label for="d1">15 detik</label>
+            <input type="radio" name="dur" id="d2" value="30" checked><label for="d2">30 detik</label>
+            <input type="radio" name="dur" id="d3" value="60"><label for="d3">60 detik</label>
+          </div>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label for="style">Format</label>
+            <select id="style">
+              <option value="problem">Masalah → solusi</option>
+              <option value="review">Review jujur</option>
+              <option value="unboxing">Unboxing</option>
+              <option value="beforeafter">Sebelum vs sesudah</option>
+              <option value="grwm">Get ready with me</option>
+              <option value="pov">POV / storytelling</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="tone">Gaya bicara</label>
+            <select id="tone">
+              <option value="santai">Santai, kayak cerita ke teman</option>
+              <option value="heboh">Heboh & energik</option>
+              <option value="soft">Soft selling, kalem</option>
+              <option value="lucu">Lucu / relatable</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="persona">Kreator di video</label>
+          <select id="persona">
+            <option value="Indonesian woman in her early 20s, casual hijab">Cewek 20-an berhijab</option>
+            <option value="Indonesian woman in her early 20s, no hijab">Cewek 20-an tanpa hijab</option>
+            <option value="Indonesian man in his mid 20s, casual t-shirt">Cowok 20-an</option>
+            <option value="Indonesian young mother in her early 30s, at home">Ibu muda</option>
+            <option value="hands only, no face shown">Tangan saja (faceless)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label style="display:flex;gap:8px;align-items:center;font-weight:500;min-height:44px">
+            <input type="checkbox" id="disclose" checked style="width:20px;height:20px"> Tandai konten affiliate & AI di caption
+          </label>
+          <p class="hint">TikTok dan Instagram mewajibkan label untuk konten AI yang realistis. Tanpa label, video bisa diturunkan jangkauannya atau dihapus.</p>
+        </div>
+
+        <div class="actions">
+          <button type="submit" class="btn primary" id="go">Buat konten</button>
+          <button type="button" class="btn ghost" id="sample">Isi contoh</button>
+        </div>
+        <div class="msg" id="msg" role="status"></div>
+      </form>
+
+      <div class="panel">
+        <details class="settings" id="settings">
+          <summary>Pengaturan AI (Gemini API key)</summary>
+          <div class="field">
+            <label for="apikey">API key Google Gemini</label>
+            <input type="password" id="apikey" placeholder="AIza...">
+            <p class="hint">Ambil gratis di Google AI Studio (aistudio.google.com/apikey). Key disimpan di browser ini saja dan dikirim langsung ke Google, tidak lewat server lain. Jangan pakai di komputer umum.</p>
+          </div>
+          <div class="row">
+            <div class="field">
+              <label for="textModel">Model teks</label>
+              <input type="text" id="textModel" list="tm" value="gemini-2.5-flash">
+              <datalist id="tm"><option value="gemini-2.5-flash"><option value="gemini-2.5-pro"><option value="gemini-2.0-flash"></datalist>
+            </div>
+            <div class="field">
+              <label for="imgModel">Model gambar</label>
+              <input type="text" id="imgModel" list="im" value="gemini-2.5-flash-image">
+              <datalist id="im"><option value="gemini-2.5-flash-image"></datalist>
+            </div>
+          </div>
+          <p class="hint">Kalau muncul error "model not found", ganti nama model sesuai daftar terbaru di AI Studio.</p>
+          <div class="actions" style="margin-top:12px">
+            <button type="button" class="btn small" id="saveKey">Simpan</button>
+            <button type="button" class="btn small ghost" id="clearKey">Hapus key</button>
+          </div>
+        </details>
+      </div>
+    </div>
+
+    <!-- Output -->
+    <section class="panel" aria-live="polite">
+      <div class="out-head">
+        <h2>Hasil</h2>
+        <div class="actions">
+          <button class="btn small ghost" id="copyAll" disabled>Salin semua</button>
+          <button class="btn small ghost" id="download" disabled>Unduh .txt</button>
+        </div>
+      </div>
+      <div class="tabs" role="tablist">
+        <button role="tab" aria-selected="true" data-tab="script">Naskah</button>
+        <button role="tab" aria-selected="false" data-tab="hooks">Hook</button>
+        <button role="tab" aria-selected="false" data-tab="caption">Caption</button>
+        <button role="tab" aria-selected="false" data-tab="video">Prompt video AI</button>
+        <button role="tab" aria-selected="false" data-tab="image">Foto UGC</button>
+      </div>
+
+      <div class="tabpanel on" id="tab-script">
+        <div class="studio">
+          <div>
+            <div class="phone" id="phone">
+              <div class="screen">
+                <span class="rec"><i></i>REC</span>
+                <span class="timer" id="timer">00:00</span>
+                <div class="prompter"><div class="prompter-inner" id="prompter">
+                  <p><small>Teleprompter</small>Naskah kamu muncul di sini. Tekan putar untuk latihan baca sambil rekam.</p>
+                </div></div>
+              </div>
+            </div>
+            <div class="phone-ctl">
+              <button class="btn small" id="play" disabled>Putar</button>
+              <button class="btn small ghost" id="reset" disabled>Ulang</button>
+            </div>
+          </div>
+          <div id="scenes"><p class="empty">Belum ada naskah. Isi data produk lalu tekan "Buat konten".</p></div>
+        </div>
+      </div>
+      <div class="tabpanel" id="tab-hooks"><p class="empty">Hook pembuka muncul di sini.</p></div>
+      <div class="tabpanel" id="tab-caption"><p class="empty">Caption dan hashtag muncul di sini.</p></div>
+      <div class="tabpanel" id="tab-video"><p class="empty">Prompt per adegan untuk Veo, Kling, Sora, atau generator video lain.</p></div>
+      <div class="tabpanel" id="tab-image">
+        <p class="empty" id="imgEmpty">Prompt foto UGC muncul di sini. Dengan API key dan foto produk, kamu bisa langsung generate fotonya.</p>
+        <div id="imgBox" hidden>
+          <pre class="block" id="imgPrompt"></pre>
+          <div class="actions">
+            <button class="btn small" data-copy="imgPrompt">Salin prompt</button>
+            <button class="btn small primary" id="genImg">Generate foto UGC</button>
+          </div>
+          <div id="imgResult"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+const $ = s => document.querySelector(s);
+const LS = 'ugcAff.v1';
+const state = { data:null, photo:null };
+
+/* ---------- settings ---------- */
+const saved = JSON.parse(localStorage.getItem(LS) || '{}');
+if (saved.key) $('#apikey').value = saved.key;
+if (saved.tm) $('#textModel').value = saved.tm;
+if (saved.im) $('#imgModel').value = saved.im;
+function hasKey(){ return $('#apikey').value.trim().length > 10; }
+function updateMode(){
+  const on = hasKey();
+  $('#modeBadge').classList.toggle('on', on);
+  $('#modeText').textContent = on ? 'Mode AI (Gemini)' : 'Mode template (tanpa API key)';
+}
+updateMode();
+$('#saveKey').onclick = () => {
+  localStorage.setItem(LS, JSON.stringify({key:$('#apikey').value.trim(), tm:$('#textModel').value.trim(), im:$('#imgModel').value.trim()}));
+  updateMode(); toast('Pengaturan disimpan');
+};
+$('#clearKey').onclick = () => { $('#apikey').value=''; localStorage.removeItem(LS); updateMode(); toast('API key dihapus dari browser ini'); };
+
+/* ---------- photo ---------- */
+$('#photo').onchange = e => {
+  const f = e.target.files[0]; if(!f) return;
+  if (f.size > 4*1024*1024){ showMsg('Foto lebih dari 4 MB. Kecilkan dulu lalu pilih lagi.','err'); e.target.value=''; return; }
+  const r = new FileReader();
+  r.onload = () => {
+    state.photo = { mime:f.type, data:r.result.split(',')[1] };
+    $('#photoPrev').src = r.result; $('#drop').classList.add('has'); $('#photoText').textContent = f.name;
+  };
+  r.readAsDataURL(f);
+};
+
+/* ---------- tabs ---------- */
+document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.tabs button').forEach(x => x.setAttribute('aria-selected', x===b));
+  document.querySelectorAll('.tabpanel').forEach(p => p.classList.toggle('on', p.id === 'tab-'+b.dataset.tab));
+});
+
+/* ---------- helpers ---------- */
+function toast(t){ const el=$('#toast'); el.textContent=t; el.classList.add('show'); clearTimeout(toast.t); toast.t=setTimeout(()=>el.classList.remove('show'),1800); }
+function showMsg(t,type='info'){ const m=$('#msg'); m.textContent=t; m.className='msg show '+type; }
+function hideMsg(){ $('#msg').className='msg'; }
+function esc(s){ return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+async function copy(text){ try{ await navigator.clipboard.writeText(text); toast('Tersalin'); }catch{ toast('Gagal menyalin, salin manual'); } }
+const pick = a => a[Math.floor(Math.random()*a.length)];
+const fmt = s => `${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;
+
+function readForm(){
+  return {
+    name: $('#name').value.trim(),
+    price: $('#price').value.trim(),
+    category: $('#category').value,
+    benefits: $('#benefits').value.split('\n').map(s=>s.trim()).filter(Boolean),
+    problem: $('#problem').value.trim(),
+    audience: $('#audience').value.trim(),
+    link: $('#link').value.trim(),
+    platform: document.querySelector('input[name=platform]:checked').value,
+    duration: +document.querySelector('input[name=dur]:checked').value,
+    style: $('#style').value,
+    styleLabel: $('#style').selectedOptions[0].text,
+    tone: $('#tone').value,
+    toneLabel: $('#tone').selectedOptions[0].text,
+    persona: $('#persona').value,
+    disclose: $('#disclose').checked
+  };
+}
+
+/* ---------- template generator (no API) ---------- */
+function templateGen(p){
+  const b = p.benefits.length ? p.benefits : ['kualitasnya oke banget','gampang dipakai','harganya masuk akal'];
+  const prob = p.problem || 'masalah yang sering bikin kesel';
+  const price = p.price ? ` cuma ${p.price}` : '';
+  const cta = {'TikTok':'cek keranjang kuning','Shopee Video':'klik produk di bawah video','Instagram Reels':'cek link di bio'}[p.platform];
+  const sapa = {santai:'Guys', heboh:'GUYS SERIUS', soft:'Hai', lucu:'Oke jujur ya'}[p.tone];
+  const hooks = [
+    `${sapa}, kalau kamu sering ngalamin ${prob}, jangan skip video ini.`,
+    `Aku nyesel baru tahu ${p.name} sekarang.`,
+    `Stop beli yang mahal-mahal dulu, coba lihat ini${price}.`,
+    `3 alasan kenapa ${p.name} masuk keranjang aku terus.`,
+    `POV: akhirnya nemu solusi buat ${prob}.`,
+    `Ini review jujur ${p.name}, bukan endorse.`
+  ].sort(()=>Math.random()-.5).slice(0,5);
+
+  const D = p.duration;
+  const cut = D===15 ? [0,3,10,15] : D===30 ? [0,3,10,20,26,30] : [0,3,12,25,38,50,60];
+  const beats = {
+    problem: ['Hook: tunjukkan masalah', 'Masalahnya relate', 'Kenalkan produk', 'Bukti / demo pemakaian', 'Hasil & benefit', 'Ajakan beli'],
+    review: ['Hook: kesan pertama', 'Tunjukkan produk dari dekat', 'Plus yang dirasakan', 'Minus yang jujur', 'Kesimpulan', 'Ajakan beli'],
+    unboxing: ['Hook: paket datang', 'Buka paket', 'Isi & detail produk', 'Coba langsung', 'Kesan', 'Ajakan beli'],
+    beforeafter: ['Hook: tampilkan "sebelum"', 'Cerita masalahnya', 'Pakai produk', 'Tampilkan "sesudah"', 'Benefit utama', 'Ajakan beli'],
+    grwm: ['Hook: siap-siap bareng', 'Langkah awal rutinitas', 'Masukkan produk', 'Close-up hasil', 'Siap jalan', 'Ajakan beli'],
+    pov: ['Hook: situasi POV', 'Konflik kecil', 'Produk muncul', 'Momen "ternyata"', 'Resolusi', 'Ajakan beli']
+  }[p.style];
+  const voLines = [
+    hooks[0],
+    `Dulu aku juga gitu, ${prob} tuh beneran ganggu.`,
+    `Terus aku nemu ${p.name}${price}.`,
+    `Yang aku suka, ${b[0].toLowerCase()}.`,
+    b[1] ? `Plus ${b[1].toLowerCase()}${b[2] ? ', dan ' + b[2].toLowerCase() : ''}.` : `Dan hasilnya kerasa banget.`,
+    `Mumpung lagi ada promo, ${cta} ya sebelum kehabisan.`
+  ];
+  const visuals = [
+    'Close-up wajah kreator ke kamera, ekspresi relate',
+    'Kreator menunjukkan masalahnya, kamera handheld',
+    'Kreator mengangkat produk ke dekat kamera',
+    'Demo pemakaian produk, close-up tangan',
+    'Hasil / reaksi puas kreator',
+    'Kreator menunjuk ke bawah (keranjang), senyum'
+  ];
+  const n = cut.length-1;
+  const idx = n===3 ? [0,2,5] : n===5 ? [0,1,2,3,5] : [0,1,2,3,4,5];
+  const scenes = idx.map((k,i)=>({
+    time:`${fmt(cut[i])}–${fmt(cut[i+1])}`, beat:beats[k], visual:visuals[k], vo:voLines[k],
+    text: k===0 ? hooks[0].split(',')[0] : k===5 ? cta[0].toUpperCase()+cta.slice(1) : b[Math.min(i,b.length-1)]
+  }));
+
+  const tags = [p.platform==='TikTok'?'#racuntiktok':p.platform==='Shopee Video'?'#racunshopee':'#racunreels','#rekomendasi','#affiliate','#reviewjujur', '#'+p.category.split(' ')[0].toLowerCase().replace(/[^a-z]/g,''), '#'+p.name.split(' ').slice(0,2).join('').toLowerCase().replace(/[^a-z0-9]/g,'')];
+  if (p.platform==='Shopee Video') tags.push('#shopeevideo','#shopeehaul');
+  const caption = `${pick([`Akhirnya nemu solusi buat ${prob} 🥹`,`Jujur gak nyangka ${p.name} sebagus ini`,`Yang lagi cari ${p.name.split(' ')[0].toLowerCase()} murah tapi oke, ini dia`])}\n\n${b.slice(0,3).map(x=>'✔ '+x).join('\n')}${p.price?`\n\nHarga cuma ${p.price}`:''}\n${p.link?`\nCek di sini: ${p.link}`:`\n${cta[0].toUpperCase()+cta.slice(1)} ya 👇`}`;
+
+  const look = 'vertical 9:16, shot on smartphone, natural window light, authentic UGC style, slight handheld shake, no text overlay';
+  const videoPrompts = scenes.map((s,i)=>({
+    scene:`Adegan ${i+1} (${s.time})`,
+    prompt:`${p.persona}, ${enVisual(s.visual)}, product: ${p.name}, in a cozy Indonesian bedroom, ${look}. The person says in Indonesian: "${s.vo}"`
+  }));
+  const imagePrompt = `Realistic UGC-style smartphone photo of a ${p.persona} holding the product from the reference image (${p.name}) near their face, genuine smile, cozy Indonesian home background, soft natural daylight, vertical 4:5, slight grain, looks like an unedited selfie, keep the product packaging, logo and colors exactly the same as the reference.`;
+  return { hooks, scenes, caption, hashtags:tags, videoPrompts, imagePrompt };
+}
+function enVisual(v){
+  const m = {
+    'Close-up wajah kreator ke kamera, ekspresi relate':'close-up talking to camera with a relatable expression',
+    'Kreator menunjukkan masalahnya, kamera handheld':'showing the everyday problem, handheld camera',
+    'Kreator mengangkat produk ke dekat kamera':'lifting the product close to the camera lens',
+    'Demo pemakaian produk, close-up tangan':'demonstrating how to use the product, close-up of hands',
+    'Hasil / reaksi puas kreator':'satisfied reaction after using the product',
+    'Kreator menunjuk ke bawah (keranjang), senyum':'smiling and pointing down toward the bottom of the screen'
+  };
+  return m[v] || v;
+}
+
+/* ---------- Gemini ---------- */
+async function gemini(model, body){
+  const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
+    method:'POST', headers:{'Content-Type':'application/json','x-goog-api-key':$('#apikey').value.trim()}, body:JSON.stringify(body)
+  });
+  const j = await r.json().catch(()=>({}));
+  if (!r.ok){
+    const m = j.error?.message || r.statusText;
+    if (r.status===400 && /API key/i.test(m)) throw new Error('API key tidak valid. Cek lagi di pengaturan.');
+    if (r.status===404) throw new Error(`Model "${model}" tidak ditemukan. Ganti nama model di pengaturan.`);
+    if (r.status===429) throw new Error('Kuota API habis atau terlalu sering. Tunggu sebentar lalu coba lagi.');
+    throw new Error(m);
+  }
+  return j;
+}
+
+async function aiGen(p){
+  const prompt = `Kamu adalah strategist konten UGC affiliate untuk pasar Indonesia.
+Buat konten video ${p.platform} berdurasi ${p.duration} detik, format "${p.styleLabel}", gaya bicara "${p.toneLabel}".
+
+Produk: ${p.name}
+Harga: ${p.price || '-'}
+Kategori: ${p.category}
+Keunggulan: ${p.benefits.join('; ') || '-'}
+Masalah yang diselesaikan: ${p.problem || '-'}
+Target penonton: ${p.audience || '-'}
+Kreator di video: ${p.persona}
+${p.link ? 'Link affiliate: '+p.link : 'Arahkan penonton ke tempat beli yang sesuai platform (TikTok: keranjang kuning, Shopee: produk di bawah video, Reels: link di bio).'}
+
+Aturan:
+- Bahasa Indonesia sehari-hari yang natural, bukan bahasa iklan. Boleh slang ringan.
+- Jangan membuat klaim medis, angka hasil, atau janji yang tidak ada di data produk.
+- Hook harus bikin orang berhenti scroll dalam 2 detik pertama.
+- Total durasi adegan harus pas ${p.duration} detik.
+- videoPrompts dan imagePrompt dalam bahasa Inggris, gaya UGC realistis vertikal 9:16, sertakan deskripsi kreator, setting, pencahayaan, gerakan kamera, dan dialog Indonesia dalam tanda kutip.
+- imagePrompt: foto kreator memegang produk dari gambar referensi; minta kemasan/logo/warna produk dipertahankan persis.
+- ${p.disclose ? 'Caption wajib menyertakan penanda bahwa ini link affiliate dan konten dibuat dengan bantuan AI.' : 'Caption tanpa penanda tambahan.'}
+
+Balas HANYA JSON:
+{"hooks":[5 string],"scenes":[{"time":"00:00–00:03","beat":"...","visual":"...","vo":"...","text":"teks di layar"}],"caption":"...","hashtags":["#..."],"videoPrompts":[{"scene":"Adegan 1 (00:00–00:03)","prompt":"..."}],"imagePrompt":"..."}`;
+  const j = await gemini($('#textModel').value.trim(), {
+    contents:[{role:'user', parts:[{text:prompt}]}],
+    generationConfig:{responseMimeType:'application/json', temperature:0.9}
+  });
+  const txt = j.candidates?.[0]?.content?.parts?.map(x=>x.text||'').join('') || '';
+  const data = JSON.parse(txt.replace(/^```json|```$/g,'').trim());
+  if (!Array.isArray(data.scenes)) throw new Error('Format jawaban AI tidak sesuai. Coba tekan "Buat konten" lagi.');
+  return data;
+}
+
+/* ---------- render ---------- */
+function render(d, p){
+  state.data = d;
+  if (p.disclose && !hasKey()){
+    d.caption += `\n\n(Link affiliate. Video dibuat dengan bantuan AI.)`;
+    if (!d.hashtags.includes('#ad')) d.hashtags.push('#ad');
+  }
+  $('#scenes').innerHTML = d.scenes.map(s=>`
+    <div class="scene"><div class="t">${esc(s.time)}${s.beat?' · '+esc(s.beat):''}</div>
+      <dl><dt>Visual</dt><dd>${esc(s.visual)}</dd><dt>Ucapkan</dt><dd>${esc(s.vo)}</dd><dt>Teks layar</dt><dd>${esc(s.text)}</dd></dl>
+    </div>`).join('') + `<div class="actions" style="margin-top:12px"><button class="btn small" id="copyScript">Salin naskah</button></div>`;
+  $('#copyScript').onclick = () => copy(scriptText(d));
+  $('#prompter').innerHTML = d.scenes.map(s=>`<p><small>${esc(s.time)}</small>${esc(s.vo)}</p>`).join('');
+  resetPrompter();
+
+  $('#tab-hooks').innerHTML = `<ul class="list">${d.hooks.map((h,i)=>`<li><span>${esc(h)}</span><button class="btn small ghost" data-h="${i}">Salin</button></li>`).join('')}</ul>`;
+  $('#tab-hooks').querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>copy(d.hooks[b.dataset.h]));
+
+  const cap = d.caption + '\n\n' + d.hashtags.join(' ');
+  $('#tab-caption').innerHTML = `<pre class="block" id="capText">${esc(cap)}</pre><button class="btn small" data-copy="capText">Salin caption</button>`;
+
+  $('#tab-video').innerHTML = `<ul class="list">${d.videoPrompts.map((v,i)=>`<li><span><strong>${esc(v.scene)}</strong><br>${esc(v.prompt)}</span><button class="btn small ghost" data-v="${i}">Salin</button></li>`).join('')}</ul>
+    <p class="note">Hasil video AI sering mengubah bentuk kemasan produk. Cek ulang sebelum diunggah, dan aktifkan label "konten AI" di aplikasi.</p>`;
+  $('#tab-video').querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>copy(d.videoPrompts[b.dataset.v].prompt));
+
+  $('#imgEmpty').hidden = true; $('#imgBox').hidden = false;
+  $('#imgPrompt').textContent = d.imagePrompt;
+  $('#imgResult').innerHTML = '';
+
+  document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>copy($('#'+b.dataset.copy).textContent));
+  ['#copyAll','#download','#play','#reset'].forEach(s=>$(s).disabled=false);
+}
+function scriptText(d){ return d.scenes.map(s=>`[${s.time}] ${s.beat||''}\nVisual: ${s.visual}\nUcapkan: ${s.vo}\nTeks layar: ${s.text}`).join('\n\n'); }
+function allText(){
+  const d = state.data;
+  return `HOOK\n${d.hooks.map((h,i)=>`${i+1}. ${h}`).join('\n')}\n\nNASKAH\n${scriptText(d)}\n\nCAPTION\n${d.caption}\n\n${d.hashtags.join(' ')}\n\nPROMPT VIDEO AI\n${d.videoPrompts.map(v=>`${v.scene}\n${v.prompt}`).join('\n\n')}\n\nPROMPT FOTO UGC\n${d.imagePrompt}\n`;
+}
+$('#copyAll').onclick = () => copy(allText());
+$('#download').onclick = () => {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([allText()],{type:'text/plain'}));
+  a.download = 'ugc-' + ($('#name').value.trim().toLowerCase().replace(/[^a-z0-9]+/g,'-').slice(0,40) || 'konten') + '.txt';
+  a.click(); URL.revokeObjectURL(a.href);
+};
+
+/* ---------- teleprompter ---------- */
+let raf=0, t0=0, elapsed=0;
+function totalSecs(){ return +document.querySelector('input[name=dur]:checked').value; }
+function tick(now){
+  const total = totalSecs()*1000;
+  elapsed = Math.min(total, elapsed + (now - t0)); t0 = now;
+  const inner = $('#prompter'), box = inner.parentElement;
+  const dist = Math.max(0, inner.scrollHeight - box.clientHeight*0.45);
+  inner.style.transform = `translateY(${-dist*elapsed/total}px)`;
+  $('#timer').textContent = fmt(Math.floor(elapsed/1000));
+  if (elapsed < total) raf = requestAnimationFrame(tick); else stop();
+}
+function stop(){ cancelAnimationFrame(raf); raf=0; $('#phone').classList.remove('playing'); $('#play').textContent='Putar'; }
+function resetPrompter(){ stop(); elapsed=0; $('#prompter').style.transform='translateY(0)'; $('#timer').textContent='00:00'; }
+$('#play').onclick = () => {
+  if (raf){ stop(); return; }
+  if (elapsed >= totalSecs()*1000) elapsed = 0;
+  $('#phone').classList.add('playing'); $('#play').textContent='Jeda';
+  t0 = performance.now(); raf = requestAnimationFrame(tick);
+};
+$('#reset').onclick = resetPrompter;
+
+/* ---------- image gen ---------- */
+$('#genImg').onclick = async () => {
+  if (!hasKey()){ $('#imgResult').innerHTML = `<p class="note">Butuh API key Gemini. Buka "Pengaturan AI" di bawah form, tempel key, lalu simpan. Atau salin prompt di atas ke generator gambar lain.</p>`; $('#settings').open = true; return; }
+  if (!state.photo){ $('#imgResult').innerHTML = `<p class="note">Upload foto produk dulu supaya kemasan di foto hasil sesuai aslinya.</p>`; return; }
+  const btn = $('#genImg'); btn.disabled = true; btn.textContent = 'Membuat foto…';
+  try{
+    const j = await gemini($('#imgModel').value.trim(), {
+      contents:[{role:'user', parts:[{inline_data:{mime_type:state.photo.mime, data:state.photo.data}}, {text:$('#imgPrompt').textContent}]}],
+      generationConfig:{responseModalities:['TEXT','IMAGE']}
+    });
+    const parts = j.candidates?.[0]?.content?.parts || [];
+    const img = parts.find(x=>x.inlineData||x.inline_data);
+    if (!img) throw new Error(parts.map(x=>x.text).join(' ') || 'AI tidak mengembalikan gambar. Coba lagi atau ubah prompt.');
+    const id = img.inlineData || img.inline_data;
+    const src = `data:${id.mimeType||id.mime_type};base64,${id.data}`;
+    $('#imgResult').innerHTML = `<img class="gen-img" src="${src}" alt="Foto UGC hasil AI untuk ${esc($('#name').value)}"><a class="btn small" href="${src}" download="ugc-foto.png">Unduh foto</a>`;
+  }catch(e){ $('#imgResult').innerHTML = `<p class="msg show err">${esc(e.message)}</p>`; }
+  btn.disabled = false; btn.textContent = 'Generate foto UGC';
+};
+
+/* ---------- submit ---------- */
+$('#form').onsubmit = async e => {
+  e.preventDefault(); hideMsg();
+  const p = readForm();
+  if (!p.name){ showMsg('Isi nama produk dulu.','err'); $('#name').focus(); return; }
+  const btn = $('#go'); btn.disabled = true; btn.textContent = hasKey() ? 'AI sedang menulis…' : 'Membuat…';
+  try{
+    if (hasKey()){
+      try{ render(await aiGen(p), p); }
+      catch(err){ render(templateGen(p), p); showMsg(`AI gagal: ${err.message} Hasil di samping dibuat dari template.`,'err'); }
+    } else {
+      render(templateGen(p), p);
+      showMsg('Dibuat dari template. Tambahkan API key Gemini di pengaturan untuk naskah yang lebih variatif.','info');
+    }
+    if (innerWidth < 960) document.querySelector('section.panel').scrollIntoView({behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto':'smooth'});
+  } finally { btn.disabled = false; btn.textContent = 'Buat konten'; }
+};
+
+$('#sample').onclick = () => {
+  $('#name').value = 'Serum Niacinamide 10% 20ml';
+  $('#price').value = 'Rp49.000';
+  $('#category').value = 'Skincare & kecantikan';
+  $('#benefits').value = 'Membantu meratakan warna kulit\nTekstur ringan, cepat meresap\nSudah terdaftar BPOM';
+  $('#problem').value = 'kulit kusam dan bekas jerawat';
+  $('#audience').value = 'cewek 18–28 tahun, kuliah atau kerja kantoran';
+};
+})();
+</script>
+</body>
+</html>
