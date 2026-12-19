@@ -48,4 +48,4 @@ adegan, dan prompt foto UGC.
   AI, dan foto UGC bisa di-generate dari foto produk.
 
 Link githack:
-https://raw.githack.com/aleverdy/aleverdy/claude/busy-curie-me5q53/ugc-affiliate/index.html
+https://raw.githack.com/aleverdy/aleverdy/claude/flower-game-couple-u3b6cd/ugc-affiliate/index.html
