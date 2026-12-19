@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ulasin — ulasan jujur dari pemakai</title>
+<meta name="description" content="Tempat orang berbagi pengalaman jujur memakai produk sehari-hari.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#17181C; --muted:#5A5F6B; --paper:#EEF1F4; --surface:#FFFFFF;
+    --line:#D5DAE1; --accent:#1D5BD8; --accent-ink:#FFFFFF; --star:#B7791F; --danger:#B42318;
+    --r-lg:20px; --r-md:12px; --r-sm:8px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --ink:#E9ECF1; --muted:#A3A9B5; --paper:#14161A; --surface:#1E2127;
+      --line:#323741; --accent:#7EA6F4; --accent-ink:#0E1420; --star:#E2B35A; --danger:#F3877C; }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--paper);color:var(--ink);font:400 16px/1.55 Figtree,system-ui,sans-serif}
+  h1,h2,h3{font-family:"Bricolage Grotesque",Figtree,sans-serif;line-height:1.1;margin:0}
+  a{color:var(--accent)}
+  button,input,textarea,select{font:inherit;color:inherit}
+  :focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:6px}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+
+  header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--paper) 88%,transparent);
+    backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  .bar{display:flex;align-items:center;gap:16px;min-height:64px}
+  .logo{font-family:"Bricolage Grotesque";font-weight:800;font-size:25px;letter-spacing:-.02em;text-decoration:none;color:var(--ink)}
+  .search{flex:1;max-width:360px;margin-left:auto}
+  .search input{width:100%;min-height:44px;padding:8px 16px;border:1px solid var(--line);border-radius:999px;background:var(--surface)}
+  .icon-btn{min-width:44px;min-height:44px;border:1px solid var(--line);border-radius:999px;background:var(--surface);cursor:pointer;padding:0 12px}
+
+  .hero{display:grid;grid-template-columns:1fr 1.15fr;gap:48px;padding:48px 0 32px;align-items:start}
+  .hero h1{font-size:clamp(37px,6vw,66px);font-weight:800;letter-spacing:-.03em}
+  .hero p{color:var(--muted);font-size:20px;max-width:30ch;margin:16px 0 0}
+  .source{margin-top:24px;font-size:14px;color:var(--muted)}
+  .source b{color:var(--ink)}
+
+  form.compose{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:24px;display:grid;gap:16px;
+    box-shadow:0 12px 32px -16px rgba(20,30,60,.25)}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  label{display:block;font-weight:500;font-size:14px;margin-bottom:4px}
+  .field input,.field textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--paper);min-height:44px}
+  .field textarea{min-height:112px;resize:vertical}
+  .hint{font-size:12px;color:var(--muted);margin-top:4px}
+  .err{font-size:12px;color:var(--danger);margin-top:4px;min-height:0}
+  .stars{display:flex;gap:4px;border:0;padding:0;margin:0}
+  .stars legend{font-weight:500;font-size:14px;margin-bottom:4px;padding:0}
+  .stars input{position:absolute;opacity:0;pointer-events:none}
+  .stars label{margin:0;min-width:44px;min-height:44px;display:grid;place-items:center;border:1px solid var(--line);
+    border-radius:var(--r-sm);cursor:pointer;font-weight:700;background:var(--paper)}
+  .stars input:checked + label{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+  .stars input:focus-visible + label{outline:3px solid var(--accent);outline-offset:2px}
+  .actions{display:flex;align-items:center;gap:16px;justify-content:space-between;flex-wrap:wrap}
+  .primary{min-height:48px;padding:0 24px;border:0;border-radius:999px;background:var(--accent);color:var(--accent-ink);font-weight:700;cursor:pointer}
+  .primary:disabled{opacity:.55;cursor:progress}
+
+  nav.tabs{display:flex;gap:8px;padding:16px 0;flex-wrap:wrap;align-items:center}
+  .tab{min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:999px;background:transparent;cursor:pointer;font-weight:500}
+  .tab[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+  .count{margin-left:auto;color:var(--muted);font-size:14px}
+
+  .feed{columns:3 300px;column-gap:16px;padding-bottom:64px}
+  article.post{break-inside:avoid;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);margin:0 0 16px;overflow:hidden}
+  .post img.photo{display:block;width:100%;max-height:420px;object-fit:cover;background:var(--line)}
+  .post .body{padding:16px}
+  .who{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+  .avatar{width:40px;height:40px;border-radius:50%;flex:none;background:var(--paper);object-fit:cover;display:grid;place-items:center;font-weight:700}
+  .who .name{font-weight:700;line-height:1.2}
+  .who .meta{font-size:12px;color:var(--muted)}
+  .badge{margin-left:auto;font-size:12px;padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+  .post h3{font-size:20px;letter-spacing:-.01em;margin-bottom:4px}
+  .rating{color:var(--star);font-weight:700;font-size:14px;margin-bottom:8px}
+  .rating span{color:var(--muted);font-weight:400}
+  .post p.text{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+  .tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .tags button{border:0;background:var(--paper);border-radius:999px;padding:4px 12px;font-size:12px;cursor:pointer;min-height:32px}
+  .post footer{display:flex;gap:8px;padding:0 16px 16px;flex-wrap:wrap}
+  .pill{min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:transparent;cursor:pointer;font-weight:500}
+  .pill[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
+  .pill.del{margin-left:auto;color:var(--danger)}
+  .comments{border-top:1px solid var(--line);padding:12px 16px 16px;display:grid;gap:12px;font-size:14px}
+  .comments ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+  .comments li b{display:block}
+  .comments form{display:flex;gap:8px}
+  .comments input{flex:1;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--paper)}
+
+  .state{padding:48px 16px;text-align:center;color:var(--muted)}
+  .state h2{color:var(--ink);font-size:25px;margin-bottom:8px}
+  .skeleton{height:220px;border-radius:var(--r-md);background:linear-gradient(90deg,var(--surface),var(--line),var(--surface));background-size:200% 100%;animation:sh 1.2s infinite;margin-bottom:16px;break-inside:avoid}
+  @keyframes sh{to{background-position:-200% 0}}
+
+  dialog{border:1px solid var(--line);border-radius:var(--r-lg);padding:24px;max-width:520px;width:calc(100% - 32px);background:var(--surface);color:var(--ink)}
+  dialog::backdrop{background:rgba(10,12,18,.5)}
+  dialog h2{font-size:25px;margin-bottom:8px}
+  dialog p{color:var(--muted);margin:0 0 16px}
+  dialog .field{margin-bottom:16px}
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:12px 24px;border-radius:999px;z-index:20;opacity:0;transition:opacity .2s;pointer-events:none}
+  .toast.on{opacity:1}
+  @media (max-width:820px){ .hero{grid-template-columns:1fr;gap:24px;padding-top:32px} .row{grid-template-columns:1fr} .search{display:none} #openSettings{margin-left:auto} }
+  @media (prefers-reduced-motion:reduce){ *{animation:none!important;transition:none!important} }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap bar">
+    <a class="logo" href="#">Ulasin</a>
+    <div class="search"><input id="q" type="search" placeholder="Cari produk, nama, atau tag" aria-label="Cari ulasan"></div>
+    <button class="icon-btn" id="openSettings" aria-label="Pengaturan sumber data" title="Sumber data">⚙</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero" aria-labelledby="h">
+    <div>
+      <h1 id="h">Barang apa yang barusan kamu coba?</h1>
+      <p>Ceritakan apa adanya, yang bagus dan yang mengecewakan. Ulasanmu membantu orang lain sebelum membeli.</p>
+      <p class="source" id="sourceInfo">Memuat sumber data…</p>
+    </div>
+
+    <form class="compose" id="compose" novalidate>
+      <div class="row">
+        <div class="field"><label for="fName">Namamu</label><input id="fName" maxlength="40" autocomplete="nickname" required><div class="err" id="eName"></div></div>
+        <div class="field"><label for="fProduct">Produk yang diulas</label><input id="fProduct" maxlength="80" required><div class="err" id="eProduct"></div></div>
+      </div>
+      <fieldset class="stars" id="fRating">
+        <legend>Nilai</legend>
+        <input type="radio" name="rating" id="r1" value="1"><label for="r1">1</label>
+        <input type="radio" name="rating" id="r2" value="2"><label for="r2">2</label>
+        <input type="radio" name="rating" id="r3" value="3"><label for="r3">3</label>
+        <input type="radio" name="rating" id="r4" value="4" checked><label for="r4">4</label>
+        <input type="radio" name="rating" id="r5" value="5"><label for="r5">5</label>
+      </fieldset>
+      <div class="field"><label for="fText">Ceritamu</label><textarea id="fText" maxlength="1500" required></textarea>
+        <div class="hint">Minimal 20 karakter. Sebut berapa lama kamu memakainya.</div><div class="err" id="eText"></div></div>
+      <div class="row">
+        <div class="field"><label for="fImg">Tautan foto (opsional)</label><input id="fImg" type="url" inputmode="url" placeholder="https://…"><div class="err" id="eImg"></div></div>
+        <div class="field"><label for="fTags">Tag (opsional)</label><input id="fTags" placeholder="skincare, murah"><div class="hint">Pisahkan dengan koma</div></div>
+      </div>
+      <div class="actions">
+        <span class="hint" id="postTarget"></span>
+        <button class="primary" id="submitBtn" type="submit">Terbitkan ulasan</button>
+      </div>
+    </form>
+  </section>
+
+  <nav class="tabs" aria-label="Urutkan ulasan">
+    <button class="tab" data-view="new" aria-pressed="true">Terbaru</button>
+    <button class="tab" data-view="top" aria-pressed="false">Paling disukai</button>
+    <button class="tab" data-view="mine" aria-pressed="false">Ulasanku</button>
+    <button class="tab" id="clearTag" hidden></button>
+    <span class="count" id="count" aria-live="polite"></span>
+  </nav>
+
+  <section class="feed" id="feed" aria-live="polite" aria-busy="true"></section>
+</main>
+
+<dialog id="settings">
+  <form method="dialog" id="settingsForm">
+    <h2>Sumber data</h2>
+    <p>Tanpa database, ulasan baru hanya tersimpan di browser ini. Isi URL dan anon key Supabase supaya ulasan bisa dilihat semua pengunjung.</p>
+    <div class="field"><label for="sUrl">Supabase URL</label><input id="sUrl" placeholder="https://xxxx.supabase.co"></div>
+    <div class="field"><label for="sKey">Anon key</label><input id="sKey" placeholder="eyJhbGciOi…"></div>
+    <div class="field"><label><input type="checkbox" id="sSeed" checked> Tampilkan contoh ulasan dari DummyJSON API</label></div>
+    <div class="actions">
+      <button class="pill" value="cancel" type="submit">Batal</button>
+      <button class="primary" value="save" type="submit">Simpan pengaturan</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+/* ===== Konfigurasi bawaan =====
+   Isi SUPABASE_URL dan SUPABASE_ANON_KEY di sini agar SEMUA pengunjung memakai database yang sama.
+   Pengaturan lewat tombol ⚙ hanya berlaku di browser orang yang mengisinya. */
+const CONFIG = {
+  SUPABASE_URL: "",
+  SUPABASE_ANON_KEY: "",
+  SEED_API: "https://dummyjson.com",
+};
+
+const LS = { posts:"ulasin.posts", likes:"ulasin.likes", comments:"ulasin.comments", mine:"ulasin.mine", cfg:"ulasin.cfg", name:"ulasin.name" };
+const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d } catch { return d } };
+const save = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uid = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36)+Math.random().toString(36).slice(2));
+const safeUrl = u => { try { const x = new URL(u); return /^https?:$/.test(x.protocol) ? x.href : "" } catch { return "" } };
+
+function cfg(){
+  const o = load(LS.cfg, {});
+  return {
+    url: (o.url || CONFIG.SUPABASE_URL || "").replace(/\/+$/,""),
+    key: o.key || CONFIG.SUPABASE_ANON_KEY || "",
+    seed: o.seed !== false,
+  };
+}
+
+/* ===== Adapter: Supabase (REST) ===== */
+const Supa = {
+  on(){ const c = cfg(); return !!(c.url && c.key) },
+  async req(path, opt = {}){
+    const c = cfg();
+    const r = await fetch(`${c.url}/rest/v1/${path}`, { ...opt, headers:{ apikey:c.key, Authorization:`Bearer ${c.key}`, "Content-Type":"application/json", Prefer:"return=representation", ...(opt.headers||{}) } });
+    if (!r.ok) throw new Error(`Supabase ${r.status}: ${(await r.text()).slice(0,160)}`);
+    return r.status === 204 ? null : r.json();
+  },
+  async list(){ return (await this.req("posts?select=*&order=created_at.desc&limit=200")).map(p => ({...p, source:"db", tags:p.tags||[]})) },
+  async add(p){ const [row] = await this.req("posts", { method:"POST", body:JSON.stringify(p) }); return {...row, source:"db"} },
+  async like(id, delta){ return this.req("rpc/like_post", { method:"POST", body:JSON.stringify({ pid:id, delta }) }) },
+  async del(id){ return this.req(`posts?id=eq.${encodeURIComponent(id)}`, { method:"DELETE" }) },
+  async comments(id){ return this.req(`comments?post_id=eq.${encodeURIComponent(id)}&select=*&order=created_at.asc`) },
+  async addComment(c){ const [row] = await this.req("comments", { method:"POST", body:JSON.stringify(c) }); return row },
+};
+
+/* ===== Adapter: DummyJSON (contoh konten, hanya-baca) ===== */
+const Seed = {
+  async list(){
+    const [p, u] = await Promise.all([
+      fetch(`${CONFIG.SEED_API}/posts?limit=24`).then(r => r.ok ? r.json() : Promise.reject(new Error("DummyJSON "+r.status))),
+      fetch(`${CONFIG.SEED_API}/users?limit=60&select=firstName,lastName,image`).then(r => r.json()),
+    ]);
+    const users = Object.fromEntries(u.users.map(x => [x.id, x]));
+    const now = Date.now();
+    return p.posts.map((x, i) => {
+      const us = users[x.userId] || {};
+      return { id:"seed-"+x.id, apiId:x.id, source:"api", author:`${us.firstName||"Pengguna"} ${us.lastName||""}`.trim(), avatar:us.image||"",
+        product:x.title, rating: 1 + (x.id * 7 % 5), body:x.body, tags:x.tags||[], image:"",
+        likes:x.reactions?.likes ?? 0, created_at:new Date(now - (i+1)*36e5*7).toISOString() };
+    });
+  },
+  async comments(apiId){ const r = await fetch(`${CONFIG.SEED_API}/comments/post/${apiId}`); const j = await r.json();
+    return j.comments.map(c => ({ id:"c"+c.id, author:c.user?.fullName || c.user?.username, body:c.body })) },
+};
+
+/* ===== State ===== */
+let posts = [], view = "new", tagFilter = "", query = "";
+const likedSet = new Set(load(LS.likes, []));
+const mine = new Set(load(LS.mine, []));
+const openComments = new Set();
+const commentCache = {};
+
+async function loadAll(){
+  const feed = $("#feed"); feed.setAttribute("aria-busy","true");
+  feed.innerHTML = Array.from({length:6}, (_,i) => `<div class="skeleton" style="height:${180+(i%3)*60}px"></div>`).join("");
+  const c = cfg(), errors = [];
+  const jobs = [];
+  if (Supa.on()) jobs.push(Supa.list().catch(e => (errors.push(e.message), [])));
+  else jobs.push(Promise.resolve(load(LS.posts, []).map(p => ({...p, source:"local"}))));
+  if (c.seed) jobs.push(Seed.list().catch(e => (errors.push("Contoh API gagal dimuat: "+e.message), [])));
+  posts = (await Promise.all(jobs)).flat();
+  $("#sourceInfo").innerHTML = Supa.on()
+    ? `Ulasan baru disimpan di <b>Supabase</b> dan bisa dilihat semua pengunjung.`
+    : `Ulasan baru disimpan <b>di browser ini saja</b>. Hubungkan database lewat tombol ⚙ agar orang lain bisa melihatnya.`;
+  $("#postTarget").textContent = Supa.on() ? "Terbit untuk semua pengunjung" : "Tersimpan di perangkat ini";
+  if (errors.length) toast(errors[0]);
+  render();
+}
+
+function sorted(){
+  let list = posts.slice();
+  if (view === "mine") list = list.filter(p => mine.has(p.id));
+  if (tagFilter) list = list.filter(p => (p.tags||[]).includes(tagFilter));
+  if (query) { const q = query.toLowerCase(); list = list.filter(p => [p.author,p.product,p.body,(p.tags||[]).join(" ")].join(" ").toLowerCase().includes(q)) }
+  list.sort(view === "top" ? (a,b) => likeCount(b)-likeCount(a) : (a,b) => new Date(b.created_at)-new Date(a.created_at));
+  return list;
+}
+const likeCount = p => (p.likes||0) + (p.source !== "db" && likedSet.has(p.id) ? 1 : 0);
+const ago = iso => { const s = (Date.now()-new Date(iso))/1000;
+  if (s < 60) return "baru saja"; if (s < 3600) return `${Math.floor(s/60)} menit lalu`;
+  if (s < 86400) return `${Math.floor(s/3600)} jam lalu`; return `${Math.floor(s/86400)} hari lalu` };
+const srcLabel = { api:"contoh API", local:"di perangkatmu", db:"komunitas" };
+
+function render(){
+  const feed = $("#feed"), list = sorted();
+  feed.setAttribute("aria-busy","false");
+  $("#count").textContent = `${list.length} ulasan`;
+  const ct = $("#clearTag"); ct.hidden = !tagFilter; ct.textContent = `#${tagFilter} ✕`; ct.setAttribute("aria-label", `Hapus filter tag ${tagFilter}`);
+  if (!list.length){
+    feed.innerHTML = view === "mine"
+      ? `<div class="state"><h2>Kamu belum menulis ulasan</h2><p>Ceritakan satu barang yang kamu pakai minggu ini lewat formulir di atas.</p></div>`
+      : `<div class="state"><h2>Tidak ada ulasan yang cocok</h2><p>Coba kata kunci lain, atau jadilah yang pertama mengulas produk ini.</p></div>`;
+    return;
+  }
+  feed.innerHTML = list.map(p => {
+    const img = safeUrl(p.image), av = safeUrl(p.avatar);
+    const liked = likedSet.has(p.id), open = openComments.has(p.id);
+    const stars = "★".repeat(p.rating) + "☆".repeat(5-p.rating);
+    return `<article class="post" data-id="${esc(p.id)}">
+      ${img ? `<img class="photo" src="${esc(img)}" alt="Foto ${esc(p.product)} dari ${esc(p.author)}" loading="lazy" onerror="this.remove()">` : ""}
+      <div class="body">
+        <div class="who">
+          ${av ? `<img class="avatar" src="${esc(av)}" alt="" loading="lazy">` : `<span class="avatar" aria-hidden="true">${esc((p.author||"?")[0].toUpperCase())}</span>`}
+          <div><div class="name">${esc(p.author)}</div><div class="meta">${ago(p.created_at)}</div></div>
+          <span class="badge">${srcLabel[p.source]}</span>
+        </div>
+        <h3>${esc(p.product)}</h3>
+        <div class="rating" aria-label="Nilai ${p.rating} dari 5">${stars} <span>${p.rating}/5</span></div>
+        <p class="text">${esc(p.body)}</p>
+        ${(p.tags||[]).length ? `<div class="tags">${p.tags.map(t => `<button data-tag="${esc(t)}">#${esc(t)}</button>`).join("")}</div>` : ""}
+      </div>
+      <footer>
+        <button class="pill" data-act="like" aria-pressed="${liked}">${liked ? "Disukai" : "Suka"} · ${likeCount(p)}</button>
+        <button class="pill" data-act="comments" aria-expanded="${open}">Komentar</button>
+        ${mine.has(p.id) ? `<button class="pill del" data-act="del">Hapus</button>` : ""}
+      </footer>
+      ${open ? `<div class="comments">${commentsHtml(p)}</div>` : ""}
+    </article>`;
+  }).join("");
+}
+
+function commentsHtml(p){
+  const list = commentCache[p.id];
+  const items = list === undefined ? `<p>Memuat komentar…</p>`
+    : list.length ? `<ul>${list.map(c => `<li><b>${esc(c.author)}</b>${esc(c.body)}</li>`).join("")}</ul>`
+    : `<p>Belum ada komentar. Tanyakan sesuatu ke penulisnya.</p>`;
+  return `${items}<form data-cform><input name="c" maxlength="400" aria-label="Tulis komentar" placeholder="Tulis komentar" required><button class="pill" type="submit">Kirim</button></form>`;
+}
+
+async function fetchComments(p){
+  try {
+    let list = [];
+    if (p.source === "api") list = await Seed.comments(p.apiId);
+    else if (p.source === "db") list = await Supa.comments(p.id);
+    commentCache[p.id] = list.concat((load(LS.comments, {})[p.id]) || []);
+  } catch (e) { commentCache[p.id] = (load(LS.comments, {})[p.id]) || []; toast("Komentar gagal dimuat") }
+  render();
+}
+
+/* ===== Interaksi ===== */
+$("#feed").addEventListener("click", async e => {
+  const tag = e.target.closest("[data-tag]");
+  if (tag){ tagFilter = tag.dataset.tag; render(); window.scrollTo({top:$("nav.tabs").offsetTop - 70}); return }
+  const btn = e.target.closest("[data-act]"); if (!btn) return;
+  const id = btn.closest("article").dataset.id, p = posts.find(x => x.id === id);
+  if (btn.dataset.act === "like"){
+    const was = likedSet.has(id);
+    was ? likedSet.delete(id) : likedSet.add(id); save(LS.likes, [...likedSet]);
+    if (p.source === "db"){ p.likes = (p.likes||0) + (was?-1:1); Supa.like(id, was?-1:1).catch(() => toast("Suka gagal disimpan ke database")) }
+    if (p.source === "local"){ /* hitungan suka lokal sudah lewat likedSet */ }
+    render();
+  }
+  if (btn.dataset.act === "comments"){
+    openComments.has(id) ? openComments.delete(id) : openComments.add(id);
+    render(); if (openComments.has(id) && commentCache[id] === undefined) fetchComments(p);
+  }
+  if (btn.dataset.act === "del"){
+    if (!confirm(`Hapus ulasan "${p.product}"?`)) return;
+    try {
+      if (p.source === "db") await Supa.del(id);
+      else save(LS.posts, load(LS.posts, []).filter(x => x.id !== id));
+      posts = posts.filter(x => x.id !== id); mine.delete(id); save(LS.mine, [...mine]);
+      render(); toast("Ulasan dihapus");
+    } catch (err){ toast("Gagal menghapus: " + err.message) }
+  }
+});
+
+$("#feed").addEventListener("submit", async e => {
+  if (!e.target.matches("[data-cform]")) return; e.preventDefault();
+  const id = e.target.closest("article").dataset.id, p = posts.find(x => x.id === id);
+  const body = e.target.c.value.trim(); if (!body) return;
+  const author = load(LS.name, "") || "Anonim";
+  let c = { id:uid(), author, body };
+  try {
+    if (p.source === "db") c = await Supa.addComment({ post_id:id, author, body });
+    else { const all = load(LS.comments, {}); (all[id] ||= []).push(c); save(LS.comments, all) }
+    (commentCache[id] ||= []).push(c); render(); toast("Komentar terkirim");
+  } catch (err){ toast("Komentar gagal: " + err.message) }
+});
+
+function setErr(id, msg){ $("#"+id).textContent = msg; return !msg }
+$("#fName").value = load(LS.name, "");
+$("#compose").addEventListener("submit", async e => {
+  e.preventDefault();
+  const name = $("#fName").value.trim(), product = $("#fProduct").value.trim(), body = $("#fText").value.trim();
+  const imgRaw = $("#fImg").value.trim(), image = imgRaw ? safeUrl(imgRaw) : "";
+  const ok = [
+    setErr("eName", name ? "" : "Tulis nama atau nama panggilanmu."),
+    setErr("eProduct", product ? "" : "Sebutkan produk yang kamu ulas."),
+    setErr("eText", body.length >= 20 ? "" : `Ceritamu masih ${body.length} karakter, butuh minimal 20.`),
+    setErr("eImg", !imgRaw || image ? "" : "Tautan foto harus diawali http:// atau https://"),
+  ].every(Boolean);
+  if (!ok){ $("#compose").querySelector(".err:not(:empty)")?.previousElementSibling?.focus?.(); return }
+  const rating = +document.querySelector('input[name="rating"]:checked').value;
+  const tags = [...new Set($("#fTags").value.split(",").map(t => t.trim().toLowerCase().replace(/^#/,"")).filter(Boolean))].slice(0,5);
+  const draft = { author:name, product, rating, body, image, tags, likes:0 };
+  save(LS.name, name);
+  const btn = $("#submitBtn"); btn.disabled = true; btn.textContent = "Menerbitkan…";
+  try {
+    let p;
+    if (Supa.on()) p = await Supa.add(draft);
+    else { p = { ...draft, id:uid(), created_at:new Date().toISOString(), source:"local" }; save(LS.posts, [p, ...load(LS.posts, [])]) }
+    posts.unshift(p); mine.add(p.id); save(LS.mine, [...mine]);
+    $("#compose").reset(); $("#fName").value = name; document.getElementById("r4").checked = true;
+    view = "new"; syncTabs(); render(); toast("Ulasan diterbitkan");
+  } catch (err){ toast("Gagal menerbitkan: " + err.message) }
+  finally { btn.disabled = false; btn.textContent = "Terbitkan ulasan" }
+});
+
+function syncTabs(){ document.querySelectorAll(".tab[data-view]").forEach(t => t.setAttribute("aria-pressed", t.dataset.view === view)) }
+document.querySelectorAll(".tab[data-view]").forEach(t => t.addEventListener("click", () => { view = t.dataset.view; syncTabs(); render() }));
+$("#clearTag").addEventListener("click", () => { tagFilter = ""; render() });
+let qt; $("#q").addEventListener("input", e => { clearTimeout(qt); qt = setTimeout(() => { query = e.target.value.trim(); render() }, 150) });
+
+const dlg = $("#settings");
+$("#openSettings").addEventListener("click", () => { const c = cfg(); $("#sUrl").value = c.url; $("#sKey").value = c.key; $("#sSeed").checked = c.seed; dlg.showModal() });
+dlg.addEventListener("close", () => {
+  if (dlg.returnValue !== "save") return;
+  save(LS.cfg, { url:$("#sUrl").value.trim(), key:$("#sKey").value.trim(), seed:$("#sSeed").checked });
+  Object.keys(commentCache).forEach(k => delete commentCache[k]);
+  toast("Pengaturan disimpan"); loadAll();
+});
+
+let tt; function toast(m){ const t = $("#toast"); t.textContent = m; t.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("on"), 2600) }
+
+loadAll();
+</script>
+</body>
+</html>
